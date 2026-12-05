@@ -7,6 +7,7 @@ import (
 	"io"
 	"math/rand/v2"
 	"net/http"
+	"os"
 	"runtime"
 	"strings"
 	"sync"
@@ -27,7 +28,17 @@ type Event struct {
 	Properties  map[string]any
 }
 
+// Disabled reports whether the user has opted out of telemetry.
+func Disabled() bool {
+	return os.Getenv("DISABLE_TELEMETRY") == "1"
+}
+
+// NewEvent creates a telemetry event unless the user has opted out.
 func NewEvent(name string, props map[string]any) Event {
+	if Disabled() {
+		return Event{}
+	}
+
 	ev := Event{
 		AnonymousID: generateMachineID().id,
 		Name:        name,
